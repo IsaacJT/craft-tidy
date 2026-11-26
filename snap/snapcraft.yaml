@@ -18,7 +18,7 @@ issues: https://github.com/IsaacJT/craft-tidy/issues
 source-code: https://github.com/IsaacJT/craft-tidy
 website: https://github.com/IsaacJT/craft-tidy
 
-grade: devel
+grade: stable
 confinement: strict
 
 apps:
