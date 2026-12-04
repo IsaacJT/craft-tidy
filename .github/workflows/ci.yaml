@@ -23,7 +23,9 @@ jobs:
       run:
         working-directory: craft-tidy
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: Install Rust
         run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
       - name: Check formatting
@@ -48,7 +50,9 @@ jobs:
       run:
         working-directory: craft-tidy
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: Install Rust
         run: rustup toolchain install ${{ matrix.rust }} --profile minimal
       - name: Install PyYAML
@@ -64,8 +68,10 @@ jobs:
       run:
         working-directory: editors/vscode
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
       - name: Install dependencies
@@ -75,7 +81,7 @@ jobs:
       - name: Package
         run: npm run package
       - name: Upload the extension
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: craft-tidy-vscode
           path: editors/vscode/*.vsix
@@ -88,7 +94,9 @@ jobs:
       run:
         working-directory: editors/zed
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: Install Rust
         run: rustup toolchain install stable --profile minimal --component rustfmt,clippy --target wasm32-wasip2
       - name: Check formatting
@@ -114,14 +122,16 @@ jobs:
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: Pack and run the spread tests
         id: pack
-        uses: canonical/craft-actions/snapcraft/pack@v1
+        uses: canonical/craft-actions/snapcraft/pack@5d072661cd0e3a60ad1b79d6ba93db88344e2b5b # v1.1.0
         with:
           test: true
       - name: Upload the snap
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: craft-tidy-snap-${{ matrix.arch }}
           path: ${{ steps.pack.outputs.snaps }}
@@ -139,14 +149,14 @@ jobs:
     environment: snap-store
     steps:
       - name: Download the snap
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: craft-tidy-snap-${{ matrix.arch }}
       - name: Find the snap
         id: snap
         run: echo "path=$(ls ./*.snap)" >> "$GITHUB_OUTPUT"
       - name: Upload and release to edge
-        uses: snapcore/action-publish@v1
+        uses: snapcore/action-publish@214b86e5ca036ead1668c79afb81e550e6c54d40 # v1.2.0
         env:
           SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
         with:
