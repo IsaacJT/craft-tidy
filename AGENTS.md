@@ -179,7 +179,7 @@ check framework and `--fix` exist. Implemented checks:
   files) follows craft-tidy's
 - `.github/workflows/ci.yaml` - CI: fmt + clippy, `cargo test` on stable
   and the `rust-version` (keep the matrix in sync with `Cargo.toml`), and
-  `canonical/craft-actions/snapcraft/pack@v1` with `test: true` (pack +
+  `canonical/craft-actions/snapcraft/pack` (v1) with `test: true` (pack +
   spread) per architecture, uploading each snap as an artifact
   (`craft-tidy-snap-<arch>`). The lint and test jobs use `ubuntu-latest`;
   the snap job is a matrix of `ubuntu-24.04` (amd64) and `ubuntu-24.04-arm`
@@ -188,10 +188,17 @@ check framework and `--fix` exist. Implemented checks:
   stay in `snapcraft-test.yaml`. The `publish` job (pushes to `main` only,
   `needs` all others, environment `snap-store`, secret
   `SNAPCRAFT_STORE_CREDENTIALS`) releases both snaps to `edge` with
-  `snapcore/action-publish@v1`. A `vscode` job packages the extension
+  `snapcore/action-publish` (v1). A `vscode` job packages the extension
   (`npm ci`, `npm run package`) and uploads the `.vsix`; a `zed` job
   runs fmt, clippy and a `wasm32-wasip2` build of `editors/zed/`. The architectures CI builds are decided by
-  the runners alone; keep the snap and publish matrices in sync
+  the runners alone; keep the snap and publish matrices in sync.
+  Every action is pinned to a full commit SHA with the version in a
+  comment (`@<sha> # v4.4.0`), and every `actions/checkout` sets
+  `persist-credentials: false`; reposcan fails on tag references or
+  missing `persist-credentials`
+- `.github/workflows/reposcan.yaml` - `canonical/reposcan` on pull
+  requests and `main` (secrets, SAST, IaC, workflow and dependency
+  scans; `fail-on: warning`, results as a PR comment and in code scanning)
 - `.github/dependabot.yml` - weekly Dependabot updates for the cargo
   crates in `craft-tidy/` and `editors/zed/`, npm in `editors/vscode/` and
   GitHub Actions; minor/patch updates grouped per directory. Add a new

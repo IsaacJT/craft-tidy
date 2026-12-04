@@ -291,6 +291,16 @@ request, and on demand (`workflow_dispatch`):
 | Build the Zed extension | `cargo fmt --check`, `cargo clippy` and `cargo build` for `wasm32-wasip2` in `editors/zed/` |
 | Publish to edge   | Pushes to `main` only, after all other jobs pass: [`snapcore/action-publish`](https://github.com/snapcore/action-publish) uploads both snaps to the Snap Store and releases them to `edge` |
 
+`.github/workflows/reposcan.yaml` runs
+[reposcan](https://github.com/canonical/reposcan) on pull requests and
+pushes to `main`: secrets, SAST, IaC, workflow and dependency scans. It
+fails on any finding of severity warning or above, comments a summary on
+the pull request and uploads the results to code scanning. To satisfy
+it, actions are pinned to a full commit SHA with the release in a
+comment (`uses: actions/checkout@<sha> # v4.4.0`), and checkouts set
+`persist-credentials: false`. Look up the commit of a release with
+`gh api repos/<owner>/<repo>/commits/<tag> --jq .sha`.
+
 When raising `rust-version`, update the matrix in the workflow too. When
 adding an architecture, add a runner of that architecture to the snap
 matrix and the architecture to the publish matrix. `snap/snapcraft.yaml`
