@@ -319,7 +319,11 @@ runs GitHub's
 on pull requests: it compares the dependency graph of the base and head
 and comments the vulnerabilities the changes introduce in runtime
 dependencies, with their advisories and patched versions, failing on any
-severity. For details of other findings, download the `reposcan-results`
+severity. On pull requests from forks the token is read-only, so there is
+no comment; the check still fails, and its job summary lists the
+vulnerabilities. (`pull_request_target` would allow the comment, but
+reposcan's workflow scan rejects it as a dangerous trigger.) For details
+of other findings, download the `reposcan-results`
 artifact or filter code scanning by `pr:<number>`.
 
 When raising `rust-version`, update the matrix in the workflow too. When
