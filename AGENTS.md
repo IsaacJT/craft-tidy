@@ -204,6 +204,13 @@ check framework and `--fix` exist. Implemented checks:
 - `.github/workflows/reposcan.yaml` - `canonical/reposcan` on pull
   requests and `main` (secrets, SAST, IaC, workflow and dependency
   scans; `fail-on: warning`, results as a PR comment and in code scanning)
+- `.github/workflows/dependency-review.yaml` -
+  `actions/dependency-review-action` on pull requests: comments the
+  vulnerabilities (any severity, runtime dependencies) that the PR's
+  dependency changes introduce, and fails on them. reposcan's comment only
+  has counts, and code scanning only flags lines the PR changes, so
+  lock file findings would otherwise be invisible in the PR. No checkout
+  (it uses the dependency graph API)
 - `.github/dependabot.yml` - weekly Dependabot updates for the cargo
   crates in `craft-tidy/` and `editors/zed/`, npm in `editors/vscode/` and
   GitHub Actions; minor/patch updates grouped per directory. Every entry
