@@ -206,8 +206,9 @@ check framework and `--fix` exist. Implemented checks:
   scans; `fail-on: warning`, results as a PR comment and in code scanning)
 - `.github/dependabot.yml` - weekly Dependabot updates for the cargo
   crates in `craft-tidy/` and `editors/zed/`, npm in `editors/vscode/` and
-  GitHub Actions; minor/patch updates grouped per directory. Add a new
-  package directory here when one is created
+  GitHub Actions; minor/patch updates grouped per directory. Every entry
+  sets `cooldown: default-days: 7` (reposcan fails without it). Add a new
+  package directory here when one is created, with the cooldown
 - `snapcraft-test.yaml`, `spread/` - spread suite for `snapcraft test`:
   `spread/general/<task>/task.yaml` run the installed snap in an LXD VM;
   one task per craft tool (`charmcraft`, `debcraft`, `imagecraft`,
