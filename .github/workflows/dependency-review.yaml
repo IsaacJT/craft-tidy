@@ -4,6 +4,14 @@ name: Dependency review
 # fails on them too, but only reports counts, and code scanning only
 # annotates lines the pull request changes, which a vulnerable package's
 # lock file entry usually is not.
+#
+# This runs on pull_request, not pull_request_target. Dependabot's pull
+# requests get the write permission below (see reposcan's comments on
+# them), but pull requests from forks only get a read-only token: there
+# the comment fails with a warning, and the job still fails on findings
+# and lists them in its job summary. pull_request_target would give forks
+# a write token, but zizmor (reposcan's workflow scan) reports it as a
+# high-severity dangerous trigger, which fails reposcan.
 on:
   pull_request:
 permissions:

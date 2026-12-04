@@ -210,7 +210,10 @@ check framework and `--fix` exist. Implemented checks:
   dependency changes introduce, and fails on them. reposcan's comment only
   has counts, and code scanning only flags lines the PR changes, so
   lock file findings would otherwise be invisible in the PR. No checkout
-  (it uses the dependency graph API)
+  (it uses the dependency graph API). Stays on `pull_request`: fork PRs
+  get a read-only token, so no comment (a warning; the job still fails
+  and has the details in its summary), but `pull_request_target` is a
+  high-severity zizmor finding that fails reposcan
 - `.github/dependabot.yml` - weekly Dependabot updates for the cargo
   crates in `craft-tidy/` and `editors/zed/`, npm in `editors/vscode/` and
   GitHub Actions; minor/patch updates grouped per directory. Every entry
