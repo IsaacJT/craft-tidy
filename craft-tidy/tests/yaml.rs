@@ -248,6 +248,16 @@ fn detects_line_terminators() {
     assert_eq!(parse("a: 1").newline(), "\n");
 }
 
+#[test]
+fn quoted_continuations_may_be_under_indented() {
+    // PyYAML, Snapcraft's parser, accepts these, so they are not errors.
+    for source in ["a:\n  b: 'x\n y'\n", "a:\n  b: \"x\n\ty\"\n"] {
+        let doc = parse(source);
+        let b = &entries(&entries(root(&doc))[0].1)[0].1;
+        assert_eq!(b.to_value(), quoted("x y"), "{source:?}");
+    }
+}
+
 // Errors
 
 #[test]
@@ -255,7 +265,8 @@ fn syntax_errors_are_located() {
     for (source, line, column) in [
         ("a: [b\n", 1, 4),
         ("a: b\n  c: d\n", 2, 4),
-        ("a: 'unterminated\n", 2, 1),
+        // At the opening quote, where PyYAML also says the scalar starts.
+        ("a: 'unterminated\n", 1, 4),
         ("a: b\nb: c\nb\n", 3, 1),
     ] {
         let err = Document::parse(source).expect_err(source);
