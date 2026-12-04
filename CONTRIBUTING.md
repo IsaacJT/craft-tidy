@@ -309,6 +309,19 @@ LXD VMs instead of testing on the runner, which fails on arm64
 ([canonical/craft-actions#168](https://github.com/canonical/craft-actions/pull/168)).
 Pin a release tag again once one includes that fix.
 
+reposcan's comment only gives the number of findings per scan, and code
+scanning only flags alerts on lines a pull request changes, so a
+vulnerable package whose lock file entry is untouched (for example, a
+development dependency that becomes a runtime one) shows up nowhere in
+the pull request. `.github/workflows/dependency-review.yaml` therefore
+runs GitHub's
+[dependency review](https://github.com/actions/dependency-review-action)
+on pull requests: it compares the dependency graph of the base and head
+and comments the vulnerabilities the changes introduce in runtime
+dependencies, with their advisories and patched versions, failing on any
+severity. For details of other findings, download the `reposcan-results`
+artifact or filter code scanning by `pr:<number>`.
+
 When raising `rust-version`, update the matrix in the workflow too. When
 adding an architecture, add a runner of that architecture to the snap
 matrix and the architecture to the publish matrix. `snap/snapcraft.yaml`

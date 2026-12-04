@@ -616,7 +616,7 @@ comments between its entries is reported but not reordered.
 | `editors/zed/`         | Zed extension running the language server |
 | `snap/gui/`            | Snap icon (Noto Emoji star, Apache-2.0) and its license |
 | `snapcraft-test.yaml`, `spread/` | Spread tests of the snap, run with `snapcraft test` |
-| `.github/workflows/`   | CI: cargo checks and tests, snap build and spread tests; reposcan security scans |
+| `.github/workflows/`   | CI: cargo checks and tests, snap build and spread tests; reposcan security scans; dependency review |
 | `.github/dependabot.yml` | Dependabot updates of crates, npm packages and actions |
 | `LICENSE`              | GNU General Public License, version 3    |
 
