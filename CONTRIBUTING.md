@@ -247,6 +247,16 @@ Settings must be available both in `.craft-tidy` and on the command line:
 | `serde_json`   | JSON values of LSP messages                                   |
 | `tempfile`     | Temporary directories in tests (dev-dependency only)          |
 
+[Dependabot](https://docs.github.com/en/code-security/dependabot)
+(`.github/dependabot.yml`) checks weekly for updates of the `craft-tidy/`
+and `editors/zed/` crates, the npm packages of `editors/vscode/` and the
+GitHub Actions in `.github/workflows/`. Minor and patch updates are
+grouped into one pull request per directory; major updates come one by
+one. CI tests the `rust-version`, so a crate update that needs a newer
+Rust fails there: raise `rust-version` deliberately or decline the
+update. A newer `zed_extension_api` raises the Zed version the extension
+needs.
+
 ## The VS Code extension
 
 `editors/vscode/` is a small JavaScript extension (no build step) that

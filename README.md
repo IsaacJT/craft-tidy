@@ -617,6 +617,7 @@ comments between its entries is reported but not reordered.
 | `snap/gui/`            | Snap icon (Noto Emoji star, Apache-2.0) and its license |
 | `snapcraft-test.yaml`, `spread/` | Spread tests of the snap, run with `snapcraft test` |
 | `.github/workflows/`   | CI: cargo checks and tests, snap build and spread tests |
+| `.github/dependabot.yml` | Dependabot updates of crates, npm packages and actions |
 | `LICENSE`              | GNU General Public License, version 3    |
 
 ## Contributing
