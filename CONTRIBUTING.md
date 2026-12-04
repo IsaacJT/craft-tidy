@@ -299,7 +299,12 @@ the pull request and uploads the results to code scanning. To satisfy
 it, actions are pinned to a full commit SHA with the release in a
 comment (`uses: actions/checkout@<sha> # v4.4.0`), and checkouts set
 `persist-credentials: false`. Look up the commit of a release with
-`gh api repos/<owner>/<repo>/commits/<tag> --jq .sha`.
+`gh api repos/<owner>/<repo>/commits/<tag> --jq .sha`. The exception is
+`canonical/craft-actions/snapcraft/pack`, pinned to an unreleased `main`
+commit: v1.1.0 does not pass `CI` to `snapcraft test`, so spread launches
+LXD VMs instead of testing on the runner, which fails on arm64
+([canonical/craft-actions#168](https://github.com/canonical/craft-actions/pull/168)).
+Pin a release tag again once one includes that fix.
 
 When raising `rust-version`, update the matrix in the workflow too. When
 adding an architecture, add a runner of that architecture to the snap

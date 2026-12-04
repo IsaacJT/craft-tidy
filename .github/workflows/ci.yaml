@@ -127,7 +127,11 @@ jobs:
           persist-credentials: false
       - name: Pack and run the spread tests
         id: pack
-        uses: canonical/craft-actions/snapcraft/pack@5d072661cd0e3a60ad1b79d6ba93db88344e2b5b # v1.1.0
+        # Unreleased main commit: v1.1.0 does not pass CI to snapcraft test,
+        # so spread launches LXD VMs instead of using the runner, which fails
+        # on arm64 runners (canonical/craft-actions#168). Go back to a release
+        # tag once one includes the fix.
+        uses: canonical/craft-actions/snapcraft/pack@67b519a5566cd73c5b1e2e6d068b18f7a6e32a7b # main (2026-12-02)
         with:
           test: true
       - name: Upload the snap

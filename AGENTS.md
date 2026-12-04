@@ -179,7 +179,7 @@ check framework and `--fix` exist. Implemented checks:
   files) follows craft-tidy's
 - `.github/workflows/ci.yaml` - CI: fmt + clippy, `cargo test` on stable
   and the `rust-version` (keep the matrix in sync with `Cargo.toml`), and
-  `canonical/craft-actions/snapcraft/pack` (v1) with `test: true` (pack +
+  `canonical/craft-actions/snapcraft/pack` with `test: true` (pack +
   spread) per architecture, uploading each snap as an artifact
   (`craft-tidy-snap-<arch>`). The lint and test jobs use `ubuntu-latest`;
   the snap job is a matrix of `ubuntu-24.04` (amd64) and `ubuntu-24.04-arm`
@@ -195,7 +195,12 @@ check framework and `--fix` exist. Implemented checks:
   Every action is pinned to a full commit SHA with the version in a
   comment (`@<sha> # v4.4.0`), and every `actions/checkout` sets
   `persist-credentials: false`; reposcan fails on tag references or
-  missing `persist-credentials`
+  missing `persist-credentials`. `craft-actions/snapcraft/pack` is pinned
+  to an unreleased `main` commit (`# main (<date>)`): releases up to
+  v1.1.0 do not pass `CI` to `snapcraft test`, so spread launches LXD VMs
+  instead of using the runner, which fails on the arm64 runners
+  (canonical/craft-actions#168); go back to a release tag once one
+  includes the fix
 - `.github/workflows/reposcan.yaml` - `canonical/reposcan` on pull
   requests and `main` (secrets, SAST, IaC, workflow and dependency
   scans; `fail-on: warning`, results as a PR comment and in code scanning)
