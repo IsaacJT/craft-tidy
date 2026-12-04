@@ -192,6 +192,10 @@ check framework and `--fix` exist. Implemented checks:
   (`npm ci`, `npm run package`) and uploads the `.vsix`; a `zed` job
   runs fmt, clippy and a `wasm32-wasip2` build of `editors/zed/`. The architectures CI builds are decided by
   the runners alone; keep the snap and publish matrices in sync
+- `.github/dependabot.yml` - weekly Dependabot updates for the cargo
+  crates in `craft-tidy/` and `editors/zed/`, npm in `editors/vscode/` and
+  GitHub Actions; minor/patch updates grouped per directory. Add a new
+  package directory here when one is created
 - `snapcraft-test.yaml`, `spread/` - spread suite for `snapcraft test`:
   `spread/general/<task>/task.yaml` run the installed snap in an LXD VM;
   one task per craft tool (`charmcraft`, `debcraft`, `imagecraft`,
