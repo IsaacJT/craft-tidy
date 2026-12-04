@@ -1,4 +1,6 @@
 version: 2
+# Every entry waits 7 days before proposing a newly published version,
+# which may be malicious or broken; reposcan requires it.
 updates:
   # The craft-tidy crate. CI tests the `rust-version` too, so updates
   # needing a newer Rust fail there.
@@ -6,6 +8,8 @@ updates:
     directory: "/craft-tidy"
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     groups:
       cargo:
         update-types: [minor, patch]
@@ -15,6 +19,8 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     groups:
       github-actions:
         patterns: ["*"]
@@ -24,6 +30,8 @@ updates:
     directory: "/editors/vscode"
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     groups:
       vscode:
         update-types: [minor, patch]
@@ -34,6 +42,8 @@ updates:
     directory: "/editors/zed"
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     groups:
       zed:
         update-types: [minor, patch]

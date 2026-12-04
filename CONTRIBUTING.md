@@ -252,7 +252,10 @@ Settings must be available both in `.craft-tidy` and on the command line:
 and `editors/zed/` crates, the npm packages of `editors/vscode/` and the
 GitHub Actions in `.github/workflows/`. Minor and patch updates are
 grouped into one pull request per directory; major updates come one by
-one. CI tests the `rust-version`, so a crate update that needs a newer
+one. Dependabot only proposes versions published at least 7 days ago
+(`cooldown: default-days: 7` on every entry, which reposcan requires), so
+that malicious or broken releases are likely caught first. CI tests the
+`rust-version`, so a crate update that needs a newer
 Rust fails there: raise `rust-version` deliberately or decline the
 update. A newer `zed_extension_api` raises the Zed version the extension
 needs.
