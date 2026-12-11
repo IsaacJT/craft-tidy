@@ -71,7 +71,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - name: Install dependencies
@@ -131,7 +131,7 @@ jobs:
         # so spread launches LXD VMs instead of using the runner, which fails
         # on arm64 runners (canonical/craft-actions#168). Go back to a release
         # tag once one includes the fix.
-        uses: canonical/craft-actions/snapcraft/pack@67b519a5566cd73c5b1e2e6d068b18f7a6e32a7b # main (2026-12-02)
+        uses: canonical/craft-actions/snapcraft/pack@b97529dbc3dc7214072851278454f4ef8b91352c # main (2026-12-02)
         with:
           test: true
       - name: Upload the snap
