@@ -294,7 +294,7 @@ request, and on demand (`workflow_dispatch`):
 | Build and test the snap | For amd64 (`ubuntu-24.04` runner) and arm64 (`ubuntu-24.04-arm` runner), each built natively: [`canonical/craft-actions/snapcraft/pack`](https://github.com/canonical/craft-actions/tree/main/snapcraft/pack) packs the snap and runs `snapcraft test`; the snaps are uploaded as the `craft-tidy-snap-amd64` and `craft-tidy-snap-arm64` artifacts |
 | Package the VS Code extension | `npm ci` and `npm run package` in `editors/vscode/`; the `.vsix` is uploaded as the `craft-tidy-vscode` artifact |
 | Build the Zed extension | `cargo fmt --check`, `cargo clippy` and `cargo build` for `wasm32-wasip2` in `editors/zed/` |
-| Publish to edge   | Pushes to `main` only, after all other jobs pass: [`snapcore/action-publish`](https://github.com/snapcore/action-publish) uploads both snaps to the Snap Store and releases them to `edge` |
+| Publish to edge   | Pushes to `main` only, once the three lint jobs, the tests and the snap jobs pass (the editor extension jobs do not block it): [`snapcore/action-publish`](https://github.com/snapcore/action-publish) uploads both snaps to the Snap Store and releases them to `edge` |
 
 When changing anything in `.github/`, run `actionlint` and
 `yamllint --strict .github/` from the repository root. `.yamllint.yaml`

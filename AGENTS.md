@@ -186,9 +186,11 @@ check framework and `--fix` exist. Implemented checks:
   (arm64), building natively, because on CI `snapcraft test` runs on the
   runner itself and only selects `craft:<runner OS>`, so that system must
   stay in `snapcraft-test.yaml`. The `publish` job (pushes to `main` only,
-  `needs` all others, environment `snap-store`, secret
-  `SNAPCRAFT_STORE_CREDENTIALS`) releases both snaps to `edge` with
-  `snapcore/action-publish` (v1). A `vscode` job packages the extension
+  environment `snap-store`, secret `SNAPCRAFT_STORE_CREDENTIALS`) releases
+  both snaps to `edge` with `snapcore/action-publish` (v1). It `needs`
+  the lint jobs (`lint`, `craft-tidy`, `workflows`), `test` and `snap`;
+  only the `vscode` and `zed` jobs do not block a release. Add a new lint
+  job to its `needs`. A `vscode` job packages the extension
   (`npm ci`, `npm run package`) and uploads the `.vsix`; a `zed` job
   runs fmt, clippy and a `wasm32-wasip2` build of `editors/zed/`. A
   `craft-tidy` job lints the repository's own `snap/snapcraft.yaml` with

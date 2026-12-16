@@ -19,8 +19,8 @@ craft-tidy is written in Rust and is itself distributed as a snap.
 
 ### From the Snap Store (edge)
 
-Every commit on `main` that passes CI is published to the `edge` channel,
-for amd64 and arm64:
+Every commit on `main` whose lints, tests and snap tests pass in CI is
+published to the `edge` channel, for amd64 and arm64:
 
 ```sh
 sudo snap install craft-tidy --edge
