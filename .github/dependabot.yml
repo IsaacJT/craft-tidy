@@ -1,3 +1,4 @@
+---
 version: 2
 # Every entry waits 7 days before proposing a newly published version,
 # which may be malicious or broken; reposcan requires it.

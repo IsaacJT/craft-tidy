@@ -288,11 +288,21 @@ request, and on demand (`workflow_dispatch`):
 | Job               | What it does                                                                 |
 | ----------------- | ---------------------------------------------------------------------------- |
 | Format and lint   | `ubuntu-latest`: `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings`          |
+| Lint snapcraft.yaml with craft-tidy | Installs craft-tidy from the `beta` channel and runs it on the repository's own `snap/snapcraft.yaml` |
+| Lint GitHub workflows | [actionlint](https://github.com/rhysd/actionlint) and `yamllint --strict` on `.github/`, configured by `.yamllint.yaml` |
 | Test              | `ubuntu-latest`: `cargo test` on stable Rust and on the `rust-version` from `Cargo.toml` (with PyYAML installed, so fixes are cross-checked) |
 | Build and test the snap | For amd64 (`ubuntu-24.04` runner) and arm64 (`ubuntu-24.04-arm` runner), each built natively: [`canonical/craft-actions/snapcraft/pack`](https://github.com/canonical/craft-actions/tree/main/snapcraft/pack) packs the snap and runs `snapcraft test`; the snaps are uploaded as the `craft-tidy-snap-amd64` and `craft-tidy-snap-arm64` artifacts |
 | Package the VS Code extension | `npm ci` and `npm run package` in `editors/vscode/`; the `.vsix` is uploaded as the `craft-tidy-vscode` artifact |
 | Build the Zed extension | `cargo fmt --check`, `cargo clippy` and `cargo build` for `wasm32-wasip2` in `editors/zed/` |
 | Publish to edge   | Pushes to `main` only, after all other jobs pass: [`snapcore/action-publish`](https://github.com/snapcore/action-publish) uploads both snaps to the Snap Store and releases them to `edge` |
+
+When changing anything in `.github/`, run `actionlint` and
+`yamllint --strict .github/` from the repository root. `.yamllint.yaml`
+extends yamllint's default rules, only raising the line length to 120
+(for the SHA pins below) and allowing the `on` key; otherwise the files
+follow the defaults, such as `---` at the start and two spaces before a
+trailing comment. The actionlint snap cannot run shellcheck (strict
+confinement), so check changed `run:` scripts with shellcheck yourself.
 
 `.github/workflows/reposcan.yaml` runs
 [reposcan](https://github.com/canonical/reposcan) on pull requests and
@@ -300,7 +310,7 @@ pushes to `main`: secrets, SAST, IaC, workflow and dependency scans. It
 fails on any finding of severity warning or above, comments a summary on
 the pull request and uploads the results to code scanning. To satisfy
 it, actions are pinned to a full commit SHA with the release in a
-comment (`uses: actions/checkout@<sha> # v4.4.0`), and checkouts set
+comment (`uses: actions/checkout@<sha>  # v4.4.0`), and checkouts set
 `persist-credentials: false`. Look up the commit of a release with
 `gh api repos/<owner>/<repo>/commits/<tag> --jq .sha`. The exception is
 `canonical/craft-actions/snapcraft/pack`, pinned to an unreleased `main`

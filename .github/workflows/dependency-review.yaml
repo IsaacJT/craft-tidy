@@ -1,3 +1,4 @@
+---
 name: Dependency review
 # Lists the vulnerabilities that a pull request's dependency changes
 # introduce, in a comment on the pull request. reposcan's dependency scan
@@ -16,7 +17,7 @@ on:
   pull_request:
 permissions:
   contents: read
-  pull-requests: write # post the review summary as a PR comment
+  pull-requests: write  # post the review summary as a PR comment
 concurrency:
   group: dependency-review-${{ github.ref }}
   cancel-in-progress: true
@@ -28,7 +29,7 @@ jobs:
       # the API, so no checkout is needed. Fails on vulnerabilities of any
       # severity in runtime dependencies; like reposcan's dependency scan,
       # it ignores development ones (such as @vscode/vsce).
-      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec  # v5.0.1
         with:
           fail-on-severity: low
           fail-on-scopes: runtime

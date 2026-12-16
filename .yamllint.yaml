@@ -1,0 +1,13 @@
+---
+# yamllint configuration, used by CI to lint .github/ (see the workflows
+# job in .github/workflows/ci.yaml).
+extends: default
+
+rules:
+  # Actions are pinned to a full commit SHA with the version in a comment,
+  # which does not fit in 80 columns.
+  line-length:
+    max: 120
+  # `on` is the workflow trigger key, not a boolean.
+  truthy:
+    check-keys: false
