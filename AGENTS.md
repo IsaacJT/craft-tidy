@@ -190,10 +190,15 @@ check framework and `--fix` exist. Implemented checks:
   `SNAPCRAFT_STORE_CREDENTIALS`) releases both snaps to `edge` with
   `snapcore/action-publish` (v1). A `vscode` job packages the extension
   (`npm ci`, `npm run package`) and uploads the `.vsix`; a `zed` job
-  runs fmt, clippy and a `wasm32-wasip2` build of `editors/zed/`. The architectures CI builds are decided by
+  runs fmt, clippy and a `wasm32-wasip2` build of `editors/zed/`. A
+  `craft-tidy` job lints the repository's own `snap/snapcraft.yaml` with
+  the `beta` snap, and a `workflows` job runs `actionlint` (snap; it
+  cannot run shellcheck) and `yamllint --strict .github/` (configured by
+  `.yamllint.yaml`). The architectures CI builds are decided by
   the runners alone; keep the snap and publish matrices in sync.
   Every action is pinned to a full commit SHA with the version in a
-  comment (`@<sha> # v4.4.0`), and every `actions/checkout` sets
+  comment (`@<sha>  # v4.4.0`, two spaces as yamllint requires), and
+  every `actions/checkout` sets
   `persist-credentials: false`; reposcan fails on tag references or
   missing `persist-credentials`. `craft-actions/snapcraft/pack` is pinned
   to an unreleased `main` commit (`# main (<date>)`): releases up to
@@ -219,6 +224,11 @@ check framework and `--fix` exist. Implemented checks:
   GitHub Actions; minor/patch updates grouped per directory. Every entry
   sets `cooldown: default-days: 7` (reposcan fails without it). Add a new
   package directory here when one is created, with the cooldown
+- `.yamllint.yaml` - yamllint configuration for the CI `workflows` job:
+  the default rules, with `line-length` raised to 120 (SHA pins) and
+  `truthy` keys allowed (`on:`). Everything else in `.github/` follows
+  the defaults (`---` document start, two spaces before comments); run
+  `actionlint` and `yamllint --strict .github/` after editing it
 - `snapcraft-test.yaml`, `spread/` - spread suite for `snapcraft test`:
   `spread/general/<task>/task.yaml` run the installed snap in an LXD VM;
   one task per craft tool (`charmcraft`, `debcraft`, `imagecraft`,
