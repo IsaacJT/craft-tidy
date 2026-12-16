@@ -173,9 +173,11 @@ jobs:
 
   publish:
     name: Publish to edge (${{ matrix.arch }})
-    # Only commits on main are published, once every check has passed.
+    # Only commits on main are published, once every lint job, the tests
+    # and the snap build and spread tests have passed. The editor extension
+    # jobs do not block a release.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [lint, test, snap]
+    needs: [lint, craft-tidy, workflows, test, snap]
     runs-on: ubuntu-latest
     strategy:
       matrix:
