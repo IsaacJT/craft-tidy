@@ -118,6 +118,94 @@ fn rejects_non_scalar_option_values() {
     );
 }
 
+#[test]
+fn option_integers_span_the_i64_range() {
+    let get = |value: &str| {
+        parse(&format!("check-options: {{x: {{k: {value}}}}}\n"))
+            .check_options
+            .get("x", "k")
+            .cloned()
+    };
+    assert_eq!(get("9223372036854775807"), Some(int(i64::MAX)));
+    assert_eq!(get("-9223372036854775808"), Some(int(i64::MIN)));
+}
+
+#[test]
+fn rejects_option_integers_beyond_64_bits_as_invalid_values() {
+    // serde-saphyr reads these as 128-bit integers; they are out of range
+    // like any other integer that does not fit an i64.
+    for value in ["99999999999999999999", "-99999999999999999999"] {
+        let message = parse_err(&format!("check-options:\n  x:\n    k: {value}\n"));
+        assert!(
+            message.contains(&format!("invalid value: integer `{value}`")),
+            "{message}"
+        );
+        assert!(message.contains("test:3:"), "{message}");
+    }
+}
+
+#[test]
+fn only_lowercase_radix_prefixes_make_numbers() {
+    // As in YAML 1.2 and PyYAML; serde-saphyr 3 also accepts `0X`.
+    let settings =
+        parse("check-options: {x: {hex: 0x64, upper: 0X64, octal: 0o10, upper-octal: 0O10}}\n");
+    let get = |key| settings.check_options.get("x", key);
+    assert_eq!(get("hex"), Some(&int(100)));
+    assert_eq!(get("upper"), Some(&string("0X64")));
+    assert_eq!(get("octal"), Some(&int(8)));
+    assert_eq!(get("upper-octal"), Some(&string("0O10")));
+    // A glob list gets the string, which then fails glob validation rather
+    // than being rejected as an integer.
+    assert!(parse_err("checks: 0X1\n").contains("invalid check glob '0X1'"));
+    assert!(parse_err("checks: 0x1\n").contains("invalid type: integer"));
+}
+
+#[test]
+fn accepts_standard_tags() {
+    let settings = parse(
+        "checks: !!str '*'\nfix: !!bool true\ncheck-options: {x: {a: !!str 79, b: !!int '79'}}\n",
+    );
+    assert_eq!(settings.checks.to_string(), "*");
+    assert_eq!(settings.fix, Some(true));
+    assert_eq!(settings.check_options.get("x", "a"), Some(&string("79")));
+    assert_eq!(settings.check_options.get("x", "b"), Some(&int(79)));
+}
+
+#[test]
+fn rejects_unknown_tags_with_location() {
+    // The format has no tags of its own. serde-saphyr 3 would otherwise
+    // ignore them, so that `!str 79` would be the integer 79.
+    for (yaml, tag) in [
+        ("fix: !bool true\n", "!bool"),
+        ("checks: !foo '*'\n", "!foo"),
+        ("check-options: !foo {}\n", "!foo"),
+        ("check-options: {x: {k: !str 79}}\n", "!str"),
+        ("check-options: {x: {k: !int 79}}\n", "!int"),
+        ("!foo checks: '*'\n", "!foo"),
+    ] {
+        let message = parse_err(yaml);
+        assert!(message.contains(&format!("`{tag}`")), "{message}");
+        assert!(message.contains("test:1:"), "{message}");
+    }
+}
+
+#[test]
+fn errors_are_worded_for_users() {
+    // serde-saphyr's default messages suggest library settings.
+    for yaml in [
+        "checks: a\nchecks: b\n",
+        "checks: a\n---\nchecks: b\n",
+        "check-options: {x: {k: !!int 0X10}}\n",
+        "check-options:\n  x:\n    ~: 1\n",
+    ] {
+        let message = parse_err(yaml);
+        for hint in ["Options", "from_str", "Option<", "in configuration"] {
+            assert!(!message.contains(hint), "{hint:?} in {message}");
+        }
+    }
+    assert!(parse_err("checks: a\nchecks: b\n").contains("duplicate mapping key `checks`"));
+}
+
 // Reading files
 
 #[test]
@@ -311,9 +399,27 @@ fn option_value_parse_uses_yaml_scalar_types() {
 
 #[test]
 fn option_value_parse_falls_back_to_plain_strings() {
-    for raw in ["", "  ", "a: b", "[1, 2", "~", "x=y"] {
+    for raw in [
+        "",
+        "  ",
+        "a: b",
+        "[1, 2",
+        "~",
+        "x=y",
+        "!foo 1",
+        "!str x",
+        "99999999999999999999",
+    ] {
         assert_eq!(OptionValue::parse(raw), string(raw), "{raw:?}");
     }
+}
+
+#[test]
+fn option_value_parse_reads_numbers_like_the_file() {
+    assert_eq!(OptionValue::parse("0x10"), int(16));
+    assert_eq!(OptionValue::parse("0X10"), string("0X10"));
+    assert_eq!(OptionValue::parse("!!str 10"), string("10"));
+    assert_eq!(OptionValue::parse("!!int '10'"), int(10));
 }
 
 #[test]

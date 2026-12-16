@@ -10,7 +10,9 @@
 use std::fmt;
 use std::ops::Range;
 
-use serde_saphyr::granit_parser::{self as parser, Event, Marker, Parser, StructureStyle};
+use serde_saphyr::granit_parser::{
+    self as parser, Event, Marker, Parser, ScalarKind, StructureStyle,
+};
 
 /// How a scalar is written in the source.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -24,15 +26,19 @@ pub enum ScalarStyle {
     Folded,
 }
 
-impl From<parser::ScalarStyle> for ScalarStyle {
-    fn from(style: parser::ScalarStyle) -> Self {
-        match style {
-            parser::ScalarStyle::Plain => Self::Plain,
-            parser::ScalarStyle::SingleQuoted => Self::SingleQuoted,
-            parser::ScalarStyle::DoubleQuoted => Self::DoubleQuoted,
-            parser::ScalarStyle::Literal => Self::Literal,
-            parser::ScalarStyle::Folded => Self::Folded,
-        }
+impl ScalarStyle {
+    /// The style of a parsed scalar, or `None` for one this version does not
+    /// know. YAML has only these five, but the parser's enum is
+    /// non-exhaustive, and guessing could make fixes misread the source.
+    fn from_parser(style: &parser::ScalarStyle) -> Option<Self> {
+        Some(match style.kind() {
+            ScalarKind::Plain => Self::Plain,
+            ScalarKind::SingleQuoted => Self::SingleQuoted,
+            ScalarKind::DoubleQuoted => Self::DoubleQuoted,
+            ScalarKind::Literal => Self::Literal,
+            ScalarKind::Folded => Self::Folded,
+            _ => return None,
+        })
     }
 }
 
@@ -45,12 +51,15 @@ pub enum CollectionStyle {
     Flow,
 }
 
-impl From<StructureStyle> for CollectionStyle {
-    fn from(style: StructureStyle) -> Self {
-        match style {
+impl CollectionStyle {
+    /// The style of a parsed collection, or `None` for one this version does
+    /// not know (see [`ScalarStyle::from_parser`]).
+    fn from_parser(style: StructureStyle) -> Option<Self> {
+        Some(match style {
             StructureStyle::Block => Self::Block,
             StructureStyle::Flow => Self::Flow,
-        }
+            _ => return None,
+        })
     }
 }
 
@@ -302,6 +311,11 @@ fn syntax_error(marker: &Marker, message: impl Into<String>) -> SyntaxError {
 
 type Tree = (Option<Node>, Vec<Range<usize>>);
 
+fn collection_style(style: StructureStyle, at: &Marker) -> Result<CollectionStyle, SyntaxError> {
+    CollectionStyle::from_parser(style)
+        .ok_or_else(|| syntax_error(at, "unsupported collection style"))
+}
+
 fn build_tree(source: &str) -> Result<Tree, SyntaxError> {
     let mut root = None;
     let mut comments = Vec::new();
@@ -312,7 +326,7 @@ fn build_tree(source: &str) -> Result<Tree, SyntaxError> {
         let (event, span) = event.map_err(|err| syntax_error(err.marker(), err.info()))?;
         let (start, end) = (offset(&span.start), offset(&span.end));
         let node = match event {
-            Event::DocumentStart(..) => {
+            Event::DocumentStart { .. } => {
                 documents += 1;
                 if documents > 1 {
                     return Err(syntax_error(
@@ -322,12 +336,20 @@ fn build_tree(source: &str) -> Result<Tree, SyntaxError> {
                 }
                 continue;
             }
-            Event::Comment(..) => {
+            Event::Comment { .. } => {
                 comments.push(start..end);
                 continue;
             }
-            Event::Scalar(value, style, anchor, tag) => {
-                let style = ScalarStyle::from(style);
+            Event::Scalar {
+                value,
+                style,
+                anchor_id,
+                tag,
+                ..
+            } => {
+                let Some(style) = ScalarStyle::from_parser(&style) else {
+                    return Err(syntax_error(&span.start, "unsupported scalar style"));
+                };
                 // The parser ends block scalars after the indentation of the
                 // following line; end them after their last line break instead.
                 let end = match style {
@@ -342,34 +364,44 @@ fn build_tree(source: &str) -> Result<Tree, SyntaxError> {
                         style,
                     },
                     span: start..end,
-                    decorated: anchor != 0 || tag.is_some(),
+                    decorated: anchor_id != 0 || tag.is_some(),
                 }
             }
-            Event::Alias(_) => Node {
+            Event::Alias { .. } => Node {
                 kind: NodeKind::Alias,
                 span: start..end,
                 decorated: false,
             },
-            Event::SequenceStart(style, anchor, tag) => {
+            Event::SequenceStart {
+                style,
+                anchor_id,
+                tag,
+                ..
+            } => {
                 stack.push(Frame::Sequence {
-                    style: style.into(),
+                    style: collection_style(style, &span.start)?,
                     start,
-                    decorated: anchor != 0 || tag.is_some(),
+                    decorated: anchor_id != 0 || tag.is_some(),
                     items: Vec::new(),
                 });
                 continue;
             }
-            Event::MappingStart(style, anchor, tag) => {
+            Event::MappingStart {
+                style,
+                anchor_id,
+                tag,
+                ..
+            } => {
                 stack.push(Frame::Mapping {
-                    style: style.into(),
+                    style: collection_style(style, &span.start)?,
                     start,
-                    decorated: anchor != 0 || tag.is_some(),
+                    decorated: anchor_id != 0 || tag.is_some(),
                     entries: Vec::new(),
                     key: None,
                 });
                 continue;
             }
-            Event::SequenceEnd | Event::MappingEnd => {
+            Event::SequenceEnd { .. } | Event::MappingEnd { .. } => {
                 let Some(frame) = stack.pop() else {
                     return Err(syntax_error(&span.start, "unbalanced collection end"));
                 };

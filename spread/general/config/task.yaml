@@ -34,3 +34,15 @@ execute: |
   set -e
   test "$status" -eq 2
   MATCH "no-such-setting" < err.txt
+
+  # Only standard tags are accepted; others are rejected with the location.
+  printf 'check-options:\n  style-line-length:\n    max-length: !!int "120"\n' > .craft-tidy
+  craft-tidy --dump-config | MATCH "max-length: 120"
+  printf 'check-options:\n  style-line-length:\n    max-length: !str 120\n' > .craft-tidy
+  set +e
+  craft-tidy 2> err.txt
+  status=$?
+  set -e
+  test "$status" -eq 2
+  MATCH '\.craft-tidy:3:[0-9]+$' < err.txt
+  MATCH 'unsupported tag `!str`' < err.txt

@@ -294,8 +294,12 @@ get started.
 
 Glob lists can be written either as a comma-separated string or as a YAML
 list of strings; an empty value means an empty list. Check option values
-must be booleans, integers, floats or strings. Unknown keys, duplicate keys
-and invalid values are rejected with the location of the problem.
+must be booleans, integers (64-bit), floats or strings; as in YAML 1.2,
+only a lowercase prefix makes a hexadecimal or octal number (`0x10`,
+`0o10`), so `0X10` is a string. The file uses no tags: standard ones such
+as `!!str` are accepted, others are not. Unknown keys, duplicate keys,
+unknown tags and invalid values are rejected with the location of the
+problem.
 
 ### Check options
 
