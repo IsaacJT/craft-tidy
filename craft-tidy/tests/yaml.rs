@@ -116,13 +116,39 @@ fn block_scalar_spans_end_at_their_last_line_break() {
 
 #[test]
 fn anchors_and_tags_mark_nodes_as_decorated() {
-    let doc = parse("a: &x 1\nb: *x\nc: !!str 2\nd: 3\ne: &y [1]\n");
+    let doc = parse(
+        "a: &x 1\nb: *x\nc: !!str 2\nd: 3\ne: &y [1]\nf: &z {k: v}\ng: !!seq [1]\nh: !!map\n  k: v\ni: [1]\nj: {k: v}\n",
+    );
     let top = entries(root(&doc));
     assert!(top[0].1.decorated);
     assert_eq!(top[1].1.kind, NodeKind::Alias);
     assert!(top[2].1.decorated);
     assert!(!top[3].1.decorated);
     assert!(top[4].1.decorated);
+    assert!(top[5].1.decorated);
+    assert!(top[6].1.decorated);
+    assert!(top[7].1.decorated);
+    assert!(!top[8].1.decorated);
+    assert!(!top[9].1.decorated);
+}
+
+#[test]
+fn omitted_values_are_plain_tildes() {
+    // style-redundant-platforms' fix relies on an omitted value reading as
+    // the plain scalar `~`, like a written one.
+    let doc = parse("a:\nb: ~\nc: ''\n");
+    let top = entries(root(&doc));
+    let scalar = |node: &Node| match &node.kind {
+        NodeKind::Scalar { value, style } => (value.clone(), *style),
+        other => panic!("expected a scalar, got {other:?}"),
+    };
+    assert_eq!(scalar(&top[0].1), ("~".to_owned(), ScalarStyle::Plain));
+    assert_eq!(scalar(&top[1].1), ("~".to_owned(), ScalarStyle::Plain));
+    assert_eq!(
+        scalar(&top[2].1),
+        (String::new(), ScalarStyle::SingleQuoted)
+    );
+    assert!(!top[0].1.decorated);
 }
 
 #[test]

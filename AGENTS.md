@@ -74,7 +74,11 @@ check framework and `--fix` exist. Implemented checks:
   - `src/yaml.rs` - `Document` (source text, node tree, comment spans, line
     helpers), `Node` with byte-range `span`s, and the presentation-free
     `Value` model used to verify fixes. Built from
-    `serde_saphyr::granit_parser` events (no extra dependency)
+    `serde_saphyr::granit_parser` events (no extra dependency). Its
+    `Event`, `ScalarStyle` and `StructureStyle` enums and their variants
+    are `#[non_exhaustive]`: match variants with `{ .. }`, and report a
+    style the tree cannot represent as a `SyntaxError` rather than
+    guessing one
   - `src/checks/mod.rs` - `Check` trait, `Diagnostic` (with `location`, and
     `span`, the byte range set by `.spanning(document, range)`, which every
     check uses), `Context` (`only`: restrict edits to a range),
@@ -269,10 +273,19 @@ check framework and `--fix` exist. Implemented checks:
   "kebab-case")]`; keep it that way so typos are reported with locations.
 - Custom deserializers use `deserialize_any` and accept only the intended
   YAML types: `GlobList` takes a string, a list of strings or null;
-  `OptionValue` takes a bool, integer, float or string. serde-saphyr
+  `OptionValue` takes a bool, integer (`i64`; it also implements
+  `visit_i128`/`visit_u128`, which serde-saphyr uses beyond 64 bits, to
+  reject those as invalid values), float or string. serde-saphyr
   otherwise converts plain scalars such as `1` to `String`, so do not
   deserialize user-facing strings via plain `String` where a number would be
   a mistake.
+- Configuration YAML (`Settings::from_yaml`, `OptionValue::parse`) is read
+  with `yaml_options()` in `config.rs`: `reject_unsupported_tags` (the
+  format has no tags; serde-saphyr 3 would otherwise ignore `!str` and read
+  `!str 79` as an integer) and `lowercase_radix_prefixes_only` (`0X10` is
+  a string, as in YAML 1.2 and PyYAML). Errors are rendered with
+  `UserMessageFormatter`, as the default formatter suggests library
+  settings. Use both for any new configuration parsing.
 - `--dump-config` output must remain a valid `.craft-tidy` file (there is a
   round-trip test).
 - Every setting must be configurable both in the file and on the CLI.

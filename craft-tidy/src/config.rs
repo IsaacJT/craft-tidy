@@ -24,6 +24,18 @@ use crate::glob::GlobList;
 /// Name of the per-project configuration file.
 pub const CONFIG_FILE_NAME: &str = ".craft-tidy";
 
+/// How configuration YAML (`.craft-tidy`, `--config`, `-o` values) is read.
+/// The format defines no tags, so unknown ones such as `!str` are errors
+/// (serde-saphyr would otherwise ignore them, reading `!str 100` as an
+/// integer). Only lowercase radix prefixes make numbers, as in YAML 1.2 and
+/// PyYAML, so `0X64` is a string.
+fn yaml_options() -> serde_saphyr::Options {
+    serde_saphyr::options! {
+        lowercase_radix_prefixes_only: true,
+        reject_unsupported_tags: true,
+    }
+}
+
 /// A scalar value for a check option.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(untagged)]
@@ -59,6 +71,21 @@ impl<'de> Deserialize<'de> for OptionValue {
                     .map_err(|_| E::invalid_value(Unexpected::Unsigned(v), &self))
             }
 
+            // serde-saphyr passes integers beyond 64 bits here; reject them
+            // like out-of-range `u64`s rather than with serde's default
+            // "invalid type" error.
+            fn visit_i128<E: de::Error>(self, v: i128) -> Result<OptionValue, E> {
+                i64::try_from(v).map(OptionValue::Integer).map_err(|_| {
+                    E::invalid_value(Unexpected::Other(&format!("integer `{v}`")), &self)
+                })
+            }
+
+            fn visit_u128<E: de::Error>(self, v: u128) -> Result<OptionValue, E> {
+                i64::try_from(v).map(OptionValue::Integer).map_err(|_| {
+                    E::invalid_value(Unexpected::Other(&format!("integer `{v}`")), &self)
+                })
+            }
+
             fn visit_f64<E: de::Error>(self, v: f64) -> Result<OptionValue, E> {
                 Ok(OptionValue::Float(v))
             }
@@ -79,7 +106,8 @@ impl OptionValue {
         if s.trim().is_empty() {
             return Self::String(s.to_owned());
         }
-        serde_saphyr::from_str(s).unwrap_or_else(|_| Self::String(s.to_owned()))
+        serde_saphyr::from_str_with_options(s, yaml_options())
+            .unwrap_or_else(|_| Self::String(s.to_owned()))
     }
 
     pub fn as_bool(&self) -> Option<bool> {
@@ -188,10 +216,13 @@ impl Settings {
     /// Parses a YAML configuration layer. `source_name` is used in error
     /// messages. An empty document yields an empty layer.
     pub fn from_yaml(yaml: &str, source_name: &str) -> Result<Self, Error> {
-        serde_saphyr::from_str::<Option<Self>>(yaml)
+        serde_saphyr::from_str_with_options::<Option<Self>>(yaml, yaml_options())
             .map(Option::unwrap_or_default)
             .map_err(|err| {
                 let rendered = err.render_with_options(serde_saphyr::render_options! {
+                    // The default formatter is for developers and can
+                    // suggest serde-saphyr settings.
+                    formatter: &serde_saphyr::UserMessageFormatter,
                     source_name: Some(source_name),
                 });
                 Error::Config {
